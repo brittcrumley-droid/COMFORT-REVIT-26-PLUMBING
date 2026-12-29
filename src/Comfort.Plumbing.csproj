@@ -18,7 +18,7 @@
     <Reference Include="RevitAPIUI" HintPath="$(RevitInstallDir)\RevitAPIUI.dll" Private="false" />
   </ItemGroup>
   <ItemGroup Condition="!Exists('$(RevitInstallDir)\RevitAPI.dll')">
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.0.0" ExcludeAssets="runtime" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.0.4" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.0.4" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>
