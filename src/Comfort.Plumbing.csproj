@@ -12,13 +12,13 @@
     <Version>1.0.0</Version>
     <RevitInstallDir Condition="'$(RevitInstallDir)' == ''">$(ProgramW6432)\Autodesk\Revit 2026</RevitInstallDir>
   </PropertyGroup>
-  <!-- Uses Revit 2026 when it is installed. GitHub's build computer uses the API reference package instead. -->
+  <!-- Uses Revit 2026 when it is installed. GitHub's build computer uses the first 2026 API package, so the add-in loads in every 2026 update. -->
   <ItemGroup Condition="Exists('$(RevitInstallDir)\RevitAPI.dll')">
     <Reference Include="RevitAPI" HintPath="$(RevitInstallDir)\RevitAPI.dll" Private="false" />
     <Reference Include="RevitAPIUI" HintPath="$(RevitInstallDir)\RevitAPIUI.dll" Private="false" />
   </ItemGroup>
   <ItemGroup Condition="!Exists('$(RevitInstallDir)\RevitAPI.dll')">
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.*" ExcludeAssets="runtime" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.*" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2026.0.0" ExcludeAssets="runtime" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2026.0.0" ExcludeAssets="runtime" />
   </ItemGroup>
 </Project>
