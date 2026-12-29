@@ -1,0 +1,46 @@
+# Builds the add-in on a Windows computer at GitHub and saves the result in bin.
+name: Build
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'Install.ps1', '*.bat', 'Sync/**', '.github/workflows/build.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test the length calculations
+        run: dotnet run --project tests
+      - name: Build the add-in
+        run: |
+          dotnet build src/Comfort.Plumbing.csproj -c Release -warnaserror
+          New-Item bin -ItemType Directory -Force | Out-Null
+          Copy-Item src/bin/Release/net8.0-windows/Comfort.Plumbing.dll bin/
+      - name: Test the installer
+        shell: cmd
+        run: |
+          call "INSTALL COMFORT PLUMBING.bat" < nul || exit /b 1
+          call "INSTALL COMFORT PLUMBING.bat" < nul || exit /b 1
+          type "%APPDATA%\Autodesk\Revit\Addins\2026\zzz.Comfort.Plumbing.addin"
+          dir /s /b "%APPDATA%\Autodesk\Revit\Addins\2026"
+      - name: Test the sync file
+        shell: cmd
+        run: |
+          powershell -NoProfile -Command "(Get-Content 'Sync/COMFORT PLUMBING SYNC.bat') -replace '^set \"DEST=.*', ('set \"DEST=' + $env:RUNNER_TEMP + '\sync test\COMFORT PLUMBING\"') | Set-Content \"$env:RUNNER_TEMP\sync.bat\""
+          (echo 3& echo 1& echo 1& echo 3& echo 4) > "%RUNNER_TEMP%\keys.txt"
+          call "%RUNNER_TEMP%\sync.bat" < "%RUNNER_TEMP%\keys.txt"
+          if not exist "%RUNNER_TEMP%\sync test\COMFORT PLUMBING\INSTALL COMFORT PLUMBING.bat" exit /b 1
+      - name: Save the add-in
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bin/Comfort.Plumbing.dll
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) { git commit -m "Build Comfort.Plumbing.dll"; git push }
+          exit $LASTEXITCODE
