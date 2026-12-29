@@ -30,12 +30,7 @@ jobs:
           type "%APPDATA%\Autodesk\Revit\Addins\2026\zzz.Comfort.Plumbing.addin"
           dir /s /b "%APPDATA%\Autodesk\Revit\Addins\2026"
       - name: Test the sync file
-        shell: cmd
-        run: |
-          powershell -NoProfile -Command "(Get-Content 'Sync/COMFORT PLUMBING SYNC.bat') -replace '^set \"DEST=.*', ('set \"DEST=' + $env:RUNNER_TEMP + '\sync test\COMFORT PLUMBING\"') | Set-Content \"$env:RUNNER_TEMP\sync.bat\""
-          (echo 3& echo 1& echo 1& echo 3& echo 4) > "%RUNNER_TEMP%\keys.txt"
-          call "%RUNNER_TEMP%\sync.bat" < "%RUNNER_TEMP%\keys.txt"
-          if not exist "%RUNNER_TEMP%\sync test\COMFORT PLUMBING\INSTALL COMFORT PLUMBING.bat" exit /b 1
+        run: tests/TestSync.ps1
       - name: Save the add-in
         run: |
           git config user.name "github-actions[bot]"
